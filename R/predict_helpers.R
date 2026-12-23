@@ -164,59 +164,55 @@ make_predictions_w_outliers <- function(x, prefix, n_clusters, labels = NULL) {
     pred_clusts_num <- apply(dists_means, 1, which.min)
   } else if (linkage_method %in% c("ward.D", "ward", "ward.D2")) {
     ## Ward linkage_method: lowest change in ESS
-    ## dendrograms created from already-squared distances
-    ## use Ward.D2 on these plain distances for Ward.D
+    ## Increase in ESS when adding observation y to cluster k is
+    ## n_k / (n_k + 1) * ||y - c_k||^2
 
-    cluster_centers <- extract_centroids(object)
-    n_clust <- nrow(cluster_centers)
-    cluster_names <- cluster_centers[[1]]
-    cluster_centers <- as.matrix(cluster_centers[, -1])
-
-    d_means <- map(
-      seq_len(n_clust),
-      \(.x) {
-        t(
-          t(training_data[clusters$.cluster == cluster_names[.x], ]) -
-            cluster_centers[.x, ]
-        )
-      }
+    cluster_levels <- levels(clusters$.cluster)
+    n_clust <- length(cluster_levels)
+    n_k <- tabulate(clusters$.cluster, nbins = n_clust)
+    cluster_centers <- do.call(
+      rbind,
+      lapply(
+        cluster_levels,
+        function(cl) {
+          colMeans(training_data[clusters$.cluster == cl, , drop = FALSE])
+        }
+      )
     )
 
-    d_new_list <- map(
-      seq_len(nrow(new_data)),
-      function(new_obs) {
-        map(
+    change_in_ess <- matrix(
+      unlist(
+        lapply(
           seq_len(n_clust),
-          \(.x) {
-            t(
-              t(training_data[clusters$.cluster == cluster_names[.x], ]) -
-                new_data[new_obs, ]
+          function(k) {
+            sq_dists <- rowSums(
+              sweep(new_data, 2, cluster_centers[k, ], "-")^2
             )
+            (n_k[k] / (n_k[k] + 1)) * sq_dists
           }
-        )
-      }
+        ),
+        use.names = FALSE
+      ),
+      nrow = nrow(new_data),
+      ncol = n_clust
     )
 
-    n <- nrow(training_data)
-
-    change_in_ess <- map(
-      d_new_list,
-      function(v) {
-        map2_dbl(
-          d_means,
-          v,
-          \(.x, .y) sum((n * .x + .y)^2 / (n + 1)^2 - .x^2)
-        )
-      }
-    )
-
-    pred_clusts_num <- map_dbl(change_in_ess, which.min)
+    pred_clusts_num <- if (nrow(new_data) == 0L) {
+      integer(0L)
+    } else {
+      apply(change_in_ess, 1L, function(row) {
+        if (anyNA(row)) NA_integer_ else which.min(row)
+      })
+    }
   } else {
     cli::cli_abort(
       "linkage_method {.val {linkage_method}} is not supported for prediction."
     )
   }
-  pred_clusts <- unique(clusters$.cluster)[pred_clusts_num]
+  pred_clusts <- factor(
+    levels(clusters$.cluster)[pred_clusts_num],
+    levels = levels(clusters$.cluster)
+  )
 
   pred_clusts
 }
