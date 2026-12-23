@@ -48,17 +48,48 @@ sse_within <- function(
 
   if (is.null(new_data)) {
     training_data <- extract_training_data(object)
-    if (!is.null(training_data)) {
-      new_data <- training_data
+    if (is.null(training_data)) {
+      res <- tibble::tibble(
+        .cluster = factor(summ$cluster_names),
+        wss = summ$sse_within_total_total,
+        n_members = summ$n_members
+      )
+    } else {
+      cluster_names <- as.character(summ$cluster_names)
+      n_members <- vapply(
+        cluster_names,
+        \(.cl) sum(summ$cluster_assignments == .cl),
+        integer(1L),
+        USE.NAMES = FALSE
+      )
+      wss <- map2_dbl(
+        cluster_names,
+        seq_along(cluster_names),
+        function(.cl, .i) {
+          centroid <- summ$centroids[.i, , drop = FALSE]
+          if (anyNA(centroid)) {
+            return(NA_real_)
+          }
+          members <- training_data[
+            summ$cluster_assignments == .cl,
+            ,
+            drop = FALSE
+          ]
+          if (nrow(members) == 0L) {
+            return(0)
+          }
+          suppressMessages(
+            dists <- dist_fun(as.matrix(centroid), as.matrix(members))
+          )
+          sum(dists^2)
+        }
+      )
+      res <- tibble::tibble(
+        .cluster = factor(summ$cluster_names),
+        wss = wss,
+        n_members = n_members
+      )
     }
-  }
-
-  if (is.null(new_data)) {
-    res <- tibble::tibble(
-      .cluster = factor(summ$cluster_names),
-      wss = summ$sse_within_total_total,
-      n_members = summ$n_members
-    )
   } else {
     suppressMessages(
       dist_to_centroids <- dist_fun(

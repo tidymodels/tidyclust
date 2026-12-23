@@ -1,5 +1,9 @@
 # tidyclust (development version)
 
+## Bug Fixes
+
+* Fixed `hier_clust()` sum-of-squares metrics (`sse_total()`, `sse_within()`, `sse_within_total()`, and `sse_ratio()`) to square Euclidean distances and use fitted cluster assignments rather than nearest-centroid reassignments on training data, and fixed `predict()` with Ward linkage (`"ward.D"`, `"ward.D2"`, `"ward"`) to minimize the exact ESS increase `n_k / (n_k + 1) * ||y - c_k||^2`. (#268)
+
 # tidyclust 0.3.2
 
 ## Bug Fixes

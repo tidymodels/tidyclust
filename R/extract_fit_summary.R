@@ -192,7 +192,7 @@ extract_fit_summary.hclust <- function(object, ...) {
         as.matrix(centroids[.y, ]),
         as.matrix(.x),
         method = "euclidean"
-      )
+      )^2
     )
   )
 
@@ -206,7 +206,7 @@ extract_fit_summary.hclust <- function(object, ...) {
         t(overall_centroid),
         as.matrix(training_data),
         method = "euclidean"
-      )
+      )^2
     ),
     orig_labels = NULL,
     cluster_assignments = clusts
