@@ -118,3 +118,63 @@ test_that("axe_data does not remove training_data needed for predict", {
   expect_false(is.null(attr(h_axed$fit, "training_data")))
   expect_equal(nrow(predict(h_axed, mtcars)), 32)
 })
+
+test_that("predict() for Ward linkage minimizes exact ESS increase", {
+  x <- as.data.frame(scale(iris[, 1:4]))
+
+  for (method in c("ward.D2", "ward.D", "ward")) {
+    fit <- hier_clust(num_clusters = 3, linkage_method = method) |>
+      set_engine("stats") |>
+      fit(~., data = x)
+
+    cl <- extract_cluster_assignment(fit)$.cluster
+    centroids <- as.matrix(extract_centroids(fit)[, -1])
+    nk <- as.numeric(table(cl))
+    mat <- as.matrix(x)
+    d2 <- vapply(
+      seq_len(nrow(centroids)),
+      \(k) rowSums(sweep(mat, 2, centroids[k, ], "-")^2),
+      numeric(nrow(mat))
+    )
+    expected <- factor(
+      levels(cl)[apply(sweep(d2, 2, nk / (nk + 1), "*"), 1, which.min)],
+      levels = levels(cl)
+    )
+
+    expect_identical(predict(fit, x)$.pred_cluster, expected)
+  }
+})
+
+test_that("predict() for Ward linkage handles edge cases", {
+  x <- as.data.frame(scale(iris[, 1:4]))
+  fit_no_k <- hier_clust(linkage_method = "ward.D2") |>
+    set_engine("stats") |>
+    fit(~., data = x)
+  fit_k3 <- hier_clust(num_clusters = 3, linkage_method = "ward.D2") |>
+    set_engine("stats") |>
+    fit(~., data = x)
+
+  expect_identical(
+    predict(fit_no_k, x[1, , drop = FALSE], num_clusters = 3),
+    predict(fit_k3, x[1, , drop = FALSE])
+  )
+
+  # Single-predictor fit and singleton cluster (outlier at 100 produces n_k = 1)
+  df_1col <- data.frame(v = c(0, 0.1, 0.2, 100))
+  fit_1col <- hier_clust(num_clusters = 2, linkage_method = "ward.D2") |>
+    set_engine("stats") |>
+    fit(~v, data = df_1col)
+
+  preds_1col <- predict(fit_1col, df_1col)
+  expect_identical(
+    as.character(preds_1col$.pred_cluster),
+    c("Cluster_1", "Cluster_1", "Cluster_1", "Cluster_2")
+  )
+
+  na_row <- x[1, , drop = FALSE]
+  na_row[1, 1] <- NA_real_
+  expect_identical(
+    predict(fit_k3, na_row)$.pred_cluster,
+    factor(NA_character_, levels = paste0("Cluster_", 1:3))
+  )
+})
