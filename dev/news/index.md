@@ -4,6 +4,8 @@
 
 ## tidyclust 0.3.2
 
+CRAN release: 2026-06-28
+
 ### Bug Fixes
 
 - [`k_means()`](https://tidyclust.tidymodels.org/dev/reference/k_means.md)

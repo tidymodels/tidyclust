@@ -55,7 +55,8 @@ db_clust_spec
 ```
 
 There is currently one engine:
-[`dbscan::dbscan`](https://rdrr.io/pkg/dbscan/man/dbscan.html) (default)
+[`dbscan::dbscan`](https://michael.hahsler.net/dbscan/reference/dbscan.html)
+(default)
 
 ## Fitting db_clust models
 

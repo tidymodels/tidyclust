@@ -22,9 +22,9 @@ library(tidyverse)
 #> ── Attaching core tidyverse packages ─────────────── tidyverse 2.0.0 ──
 #> ✔ dplyr     1.2.1     ✔ readr     2.2.0
 #> ✔ forcats   1.0.1     ✔ stringr   1.6.0
-#> ✔ ggplot2   4.0.3     ✔ tibble    3.3.1
+#> ✔ ggplot2   4.0.5     ✔ tibble    3.3.1
 #> ✔ lubridate 1.9.5     ✔ tidyr     1.3.2
-#> ✔ purrr     1.2.2
+#> ✔ purrr     1.3.0
 #> ── Conflicts ───────────────────────────────── tidyverse_conflicts() ──
 #> ✖ dplyr::filter() masks stats::filter()
 #> ✖ dplyr::lag()    masks stats::lag()
@@ -32,10 +32,10 @@ library(tidyverse)
 library(tidymodels)
 #> ── Attaching packages ───────────────────────────── tidymodels 1.5.0 ──
 #> ✔ broom        1.0.13     ✔ rsample      1.3.2 
-#> ✔ dials        1.4.4      ✔ tailor       0.1.0 
+#> ✔ dials        1.4.5      ✔ tailor       0.1.0 
 #> ✔ infer        1.1.0      ✔ tune         2.1.0 
-#> ✔ modeldata    1.5.1      ✔ workflowsets 1.1.1 
-#> ✔ recipes      1.3.3      ✔ yardstick    1.4.0 
+#> ✔ modeldata    1.6.0      ✔ workflowsets 1.1.1 
+#> ✔ recipes      1.4.0      ✔ yardstick    1.5.0 
 #> ── Conflicts ──────────────────────────────── tidymodels_conflicts() ──
 #> ✖ scales::discard()             masks purrr::discard()
 #> ✖ dplyr::filter()               masks stats::filter()

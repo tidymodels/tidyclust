@@ -18,8 +18,8 @@ The `hdbscan` engine also accepts the engine-specific argument
 `min_cluster_size` (passed via
 `set_engine("hdbscan", min_cluster_size = ...)`). When supplied, it
 overrides `min_points` as the value of `minPts` passed to
-[`dbscan::hdbscan()`](https://rdrr.io/pkg/dbscan/man/hdbscan.html). If
-not supplied, `min_points` is used.
+[`dbscan::hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.html).
+If not supplied, `min_points` is used.
 
 ### Translation from tidyclust to the original package (partition)
 

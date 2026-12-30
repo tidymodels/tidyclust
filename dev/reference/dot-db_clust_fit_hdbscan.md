@@ -1,8 +1,8 @@
 # Simple Wrapper around hdbscan function
 
 This wrapper passes the data to
-[`dbscan::hdbscan()`](https://rdrr.io/pkg/dbscan/man/hdbscan.html) and
-stashes the training data on the result so it can be reused for
+[`dbscan::hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.html)
+and stashes the training data on the result so it can be reused for
 prediction and extraction.
 
 ## Usage
@@ -20,7 +20,7 @@ prediction and extraction.
 - min_points:
 
   Minimum cluster size used as the `minPts` argument of
-  [`dbscan::hdbscan()`](https://rdrr.io/pkg/dbscan/man/hdbscan.html).
+  [`dbscan::hdbscan()`](https://michael.hahsler.net/dbscan/reference/hdbscan.html).
 
 - min_cluster_size:
 

@@ -1,8 +1,8 @@
 # Simple Wrapper around dbscan function
 
 This wrapper prepares the data into a distance matrix to send to
-[`dbscan::dbscan()`](https://rdrr.io/pkg/dbscan/man/dbscan.html) and
-retains the parameters `radius` or `min_points` as an attribute.
+[`dbscan::dbscan()`](https://michael.hahsler.net/dbscan/reference/dbscan.html)
+and retains the parameters `radius` or `min_points` as an attribute.
 
 ## Usage
 
