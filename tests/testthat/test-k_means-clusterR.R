@@ -25,11 +25,19 @@ test_that("predicting", {
 
   preds <- predict(res, mtcars[c(1:5), ])
 
+  km_orig <- ClusterR::KMeans_rcpp(mtcars, clusters = 3)
+  new_order <- unique(km_orig$clusters)
+  exp_cluster <- ClusterR::predict_KMeans(
+    as.matrix(mtcars[c(1:5), ]),
+    km_orig$centroids
+  )
+  exp_cluster <- order(new_order)[exp_cluster]
+
   expect_identical(
     preds,
     tibble::tibble(
       .pred_cluster = factor(
-        paste0("Cluster_", c(1, 1, 1, 2, 2)),
+        paste0("Cluster_", exp_cluster),
         paste0("Cluster_", 1:3)
       )
     )
