@@ -40,7 +40,7 @@ test_that("kmeans sse metrics work", {
 
   expect_equal(
     sse_within(kmeans_fit_ClusterR)$wss,
-    c(42877.103, 56041.432, 4665.041), # hard coded because of order
+    as.numeric(km_orig_2$WCSS_per_cluster[, unique(km_orig_2$clusters)]),
     tolerance = 0.005
   )
 
@@ -56,7 +56,7 @@ test_that("kmeans sse metrics work", {
   )
   expect_equal(
     sse_ratio_vec(kmeans_fit_ClusterR),
-    0.1661624,
+    sum(km_orig_2$WCSS_per_cluster) / sse_total_vec(kmeans_fit_stats),
     tolerance = 0.005
   )
 })
@@ -100,6 +100,8 @@ test_that("kmeans sihouette metrics work", {
     set_engine("ClusterR") |>
     fit(~., mtcars)
 
+  km_orig_2 <- ClusterR::KMeans_rcpp(data = mtcars, clusters = 3)
+
   new_data <- mtcars[1:4, ]
 
   dists <- mtcars |>
@@ -118,7 +120,7 @@ test_that("kmeans sihouette metrics work", {
   )
   expect_equal(
     silhouette_avg_vec(kmeans_fit_ClusterR, dists = dists),
-    0.5473414,
+    mean(cluster::silhouette(km_orig_2$clusters, dists)[, "sil_width"]),
     tolerance = 0.005
   )
 })
